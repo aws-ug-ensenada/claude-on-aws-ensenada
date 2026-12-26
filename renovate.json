@@ -1,0 +1,41 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "minimumReleaseAge": "7 days",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "prConcurrentLimit": 5,
+  "packageRules": [
+    {
+      "description": "AgentCore runtime libraries move together",
+      "matchPackageNames": ["strands-agents", "bedrock-agentcore", "mcp-proxy-for-aws", "aws-opentelemetry-distro"],
+      "groupName": "agentcore python runtime"
+    },
+    {
+      "description": "CDK toolchain moves together",
+      "matchPackageNames": ["aws-cdk", "aws-cdk-lib", "constructs", "@aws/agentcore-cdk"],
+      "groupName": "aws cdk"
+    },
+    {
+      "description": "Majors wait for a tick on the dependency dashboard",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "A new runtime must be supported by AgentCore first",
+      "matchDatasources": ["endoflife-date"],
+      "dependencyDashboardApproval": true
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "AgentCore Python runtime (PYTHON_3_x, minor only)",
+      "managerFilePatterns": ["/(^|/)agentcore/agentcore\\.json$/"],
+      "matchStrings": ["\"runtimeVersion\":\\s*\"PYTHON_3_(?<currentValue>\\d+)\""],
+      "depNameTemplate": "python",
+      "datasourceTemplate": "endoflife-date",
+      "versioningTemplate": "loose",
+      "extractVersionTemplate": "^3\\.(?<version>\\d+)"
+    }
+  ]
+}
